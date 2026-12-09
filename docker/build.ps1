@@ -1,5 +1,7 @@
 ﻿# Builds opencode Docker image using multi-stage build
 #
+# v1.1: 镜像/容器命名升级为 yejian-v1.1（技能面板新增 bid-research/bid-pro、启用 contract-review-pro）
+#
 # v1.0: 镜像/容器命名改为 yejian-v1.0（镜像 yejian-v1.0:latest）
 #
 # v0.0.8: 构建加速优化
@@ -15,8 +17,8 @@
 #   3. Run container
 
 param(
-    [string]$ImageName = "yejian-v1.0",
-    [string]$ContainerName = "yejian-v1.0",
+    [string]$ImageName = "yejian-v1.1",
+    [string]$ContainerName = "yejian-v1.1",
     [string]$ImageTag = "latest",
     [int]$HostPort = 8088,
     [int]$ContainerPort = 8088,
