@@ -171,6 +171,8 @@ docker run -d --name yejian-v1.1 -p 8088:8088 `
   -v "E:\AI\AIworkbench-data/root:/root" `
   -v "yejian-opencode-data:/root/.local/share/opencode" `
   -v "E:\AI\AIworkbench-data/tmp:/tmp" `
+  -v "E:\AI\green-review-data:/data/green-review" `
+  -v "C:\Windows\Fonts:/usr/share/fonts/win:ro" `
   -w /YEJIAN `
   -e TZ=Asia/Shanghai `
   --restart always `
@@ -189,6 +191,8 @@ docker run -d --name yejian-v1.1 -p 8088:8088 `
 | `-v ...:/root` | 容器 root 目录挂载（含全局 skill `.config/opencode/skills`） |
 | `-v yejian-opencode-data:...` | named volume 挂数据库目录（落在 WSL2 ext4，写路径快 5-10 倍，见 4.5 节） |
 | `-v ...:/tmp` | 临时目录挂载 |
+| `-v ...:/data/green-review` | 绿建审查工作台共享目录（green-review-api/web 编排与本平台容器共享数据） |
+| `-v C:\Windows\Fonts:/usr/share/fonts/win:ro` | 只读挂载 Windows 字体（宋体等），为容器内渲染（如 LibreOffice 转 PDF）备用，见 v1.1 附录 |
 | `-w /YEJIAN` | 设置工作目录 |
 | `-e TZ=Asia/Shanghai` | 时区（镜像内已烤入同名 ENV，此处显式声明保持一致） |
 | `--restart always` | 开机 / 异常退出自动重启 |
@@ -1655,8 +1659,8 @@ docker exec yejian-v1.0 python3 -c "import urllib.request; print(urllib.request.
 
 | 文件 | 改动 |
 |------|------|
-| `docker/build.ps1` | 默认 `ImageName`/`ContainerName` = `yejian-v1.1`（镜像 `yejian-v1.1:latest`） |
-| `docker/run.ps1` | 默认 `ImageName` = `yejian-v1.1` |
+| `docker/build.ps1` | 默认 `ImageName`/`ContainerName` = `yejian-v1.1`（镜像 `yejian-v1.1:latest`）；补齐 `green-review-data` 与 `C:\Windows\Fonts` 挂载及目录预创建 |
+| `docker/run.ps1` | 默认 `ImageName` = `yejian-v1.1`；同步补齐上述两个挂载 |
 | `docker/export.ps1` | 默认导出 `yejian-v1.1:latest` |
 | `docker/readme.md` | 项目说明、标准启动命令同步 v1.1，新增本附录 |
 
