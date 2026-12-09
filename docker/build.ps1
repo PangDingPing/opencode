@@ -1,6 +1,7 @@
 ﻿# Builds opencode Docker image using multi-stage build
 #
 # v1.1: 镜像/容器命名升级为 yejian-v1.1（技能面板新增 bid-research/bid-pro、启用 contract-review-pro）
+#       补齐挂载：green-review 共享目录 + Windows 字体只读挂载（对齐 2026-11-07 固化的生产模板）
 #
 # v1.0: 镜像/容器命名改为 yejian-v1.0（镜像 yejian-v1.0:latest）
 #
@@ -104,6 +105,10 @@ try {
     if (-not (Test-Path "$dataDir\tmp")) {
         New-Item -ItemType Directory -Path "$dataDir\tmp" -Force | Out-Null
     }
+    $greenReviewDir = "E:\AI\green-review-data"
+    if (-not (Test-Path $greenReviewDir)) {
+        New-Item -ItemType Directory -Path $greenReviewDir -Force | Out-Null
+    }
 
     # Start container
     # Note: do NOT use a variable that bundles "--env-file <path>" into one string
@@ -126,6 +131,8 @@ try {
             -v "${workbenchDir2}:/YEJIAN2" `
             -v "${dataDir}\root:/root" `
             -v "${dataDir}\tmp:/tmp" `
+            -v "E:\AI\green-review-data:/data/green-review" `
+            -v "C:\Windows\Fonts:/usr/share/fonts/win:ro" `
             -v "yejian-opencode-data:/root/.local/share/opencode" `
             -w /YEJIAN `
             -e TZ=Asia/Shanghai `
@@ -140,6 +147,8 @@ try {
             -v "${workbenchDir2}:/YEJIAN2" `
             -v "${dataDir}\root:/root" `
             -v "${dataDir}\tmp:/tmp" `
+            -v "E:\AI\green-review-data:/data/green-review" `
+            -v "C:\Windows\Fonts:/usr/share/fonts/win:ro" `
             -v "yejian-opencode-data:/root/.local/share/opencode" `
             -w /YEJIAN `
             -e TZ=Asia/Shanghai `
