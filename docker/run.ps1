@@ -64,6 +64,8 @@ if ($EnvFile -ne "") {
         -v "E:\AI\AIworkbench-data\root:/root" `
         -v "yejian-opencode-data:/root/.local/share/opencode" `
         -v "E:\AI\AIworkbench-data\tmp:/tmp" `
+        -v "E:\AI\green-review-data:/data/green-review" `
+        -v "C:\Windows\Fonts:/usr/share/fonts/win:ro" `
         -w /YEJIAN `
         -e TZ=Asia/Shanghai `
         --env-file "$EnvFile" `
@@ -78,6 +80,8 @@ if ($EnvFile -ne "") {
         -v "E:\AI\AIworkbench-data\root:/root" `
         -v "yejian-opencode-data:/root/.local/share/opencode" `
         -v "E:\AI\AIworkbench-data\tmp:/tmp" `
+        -v "E:\AI\green-review-data:/data/green-review" `
+        -v "C:\Windows\Fonts:/usr/share/fonts/win:ro" `
         -w /YEJIAN `
         -e TZ=Asia/Shanghai `
         --restart always `
