@@ -4,7 +4,7 @@
 # Usage: .\export.ps1
 
 param(
-    [string]$ImageName = "yejian-v1.0",
+    [string]$ImageName = "yejian-v1.1",
     [string]$ImageTag = "latest",
     [string]$OutputDir = "D:\AI"
 )
