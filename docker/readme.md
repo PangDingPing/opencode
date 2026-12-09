@@ -7,8 +7,8 @@
 - **项目**：opencode（AI 编程助手）
 - **目标**：从源码构建 Docker 镜像，提供 Web 服务
 - **宿主机端口**：8088（现行配置）
-- **镜像名称**：`yejian-v1.0:latest`
-- **容器名称**：`yejian-v1.0`（v1.0 起镜像名与容器名统一，与 build.ps1 / run.ps1 默认值联动）
+- **镜像名称**：`yejian-v1.1:latest`
+- **容器名称**：`yejian-v1.1`（v1.0 起镜像名与容器名统一，v1.1 沿用，与 build.ps1 / run.ps1 默认值联动）
 - **基础镜像**：`oven/bun:1.3.14-alpine`（builder 阶段）+ `alpine:3.20`（runtime 阶段；v0.0.8 回到 3.20，3.24 装 libreoffice 拉链子慢）
 - **构建策略**：多阶段构建 —— builder 阶段在 Alpine/musl 容器内 `bun install` + `bun run build.ts --docker-build` 编译 musl baseline binary，runtime 阶段只 COPY binary + 装运行时依赖（libreoffice / poppler / uv / pnpm 等）
 - **预装运行时**：Node.js 24 LTS + Python 3.14 + pnpm 11 + LibreOffice + poppler + qpdf + uv（详见 [Skill 运行时依赖](#skill-运行时依赖)）
@@ -162,10 +162,10 @@ Move-Item .dockerignore.dockerbuild .dockerignore -Force
 
 ### 4. 启动容器
 
-标准启动命令（v1.0，与 build.ps1 / run.ps1 内置命令一致）：
+标准启动命令（v1.1，与 build.ps1 / run.ps1 内置命令一致）：
 
 ```powershell
-docker run -d --name yejian-v1.0 -p 8088:8088 `
+docker run -d --name yejian-v1.1 -p 8088:8088 `
   -v "E:\AI\YEJIAN:/YEJIAN" `
   -v "E:\AI\YEJIAN2:/YEJIAN2" `
   -v "E:\AI\AIworkbench-data/root:/root" `
@@ -175,14 +175,14 @@ docker run -d --name yejian-v1.0 -p 8088:8088 `
   -e TZ=Asia/Shanghai `
   --restart always `
   --hostname 0.0.0.0 `
-  yejian-v1.0:latest
+  yejian-v1.1:latest
 ```
 
 **参数说明**：
 | 参数 | 说明 |
 |------|------|
 | `-d` | 后台运行 |
-| `--name yejian-v1.0` | 容器名称（v1.0 起与镜像名一致） |
+| `--name yejian-v1.1` | 容器名称（v1.0 起与镜像名一致） |
 | `-p 8088:8088` | 端口映射（宿主机:容器） |
 | `-v ...:/YEJIAN` | 主工作区挂载 |
 | `-v ...:/YEJIAN2` | 第二工作区挂载（v0.1.8 新增） |
@@ -1643,5 +1643,31 @@ powershell -ExecutionPolicy Bypass -File .\docker\build.ps1 -RebuildBuilder
 # 验证
 docker ps --filter "name=yejian-v1.0"
 docker exec yejian-v1.0 python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8088/', timeout=10).status)"
+```
+
+---
+
+## 附录：v1.1 升级（镜像 / 容器升级为 yejian-v1.1）
+
+**背景**：技能面板新增 bid-research（标前调研）/ bid-pro（技术标生成·专业版）、technical-bid 改名"技术标生成（快速版）"、启用 contract-review-pro（合同审查，勿传涉密合同），skills.json 嵌入 binary 需重编，顺手升级版本号。
+
+**改动文件**：
+
+| 文件 | 改动 |
+|------|------|
+| `docker/build.ps1` | 默认 `ImageName`/`ContainerName` = `yejian-v1.1`（镜像 `yejian-v1.1:latest`） |
+| `docker/run.ps1` | 默认 `ImageName` = `yejian-v1.1` |
+| `docker/export.ps1` | 默认导出 `yejian-v1.1:latest` |
+| `docker/readme.md` | 项目说明、标准启动命令同步 v1.1，新增本附录 |
+
+**数据保留**：named volume 仍为 `yejian-opencode-data`，数据库、登录态、会话历史随卷保留；旧容器 `yejian-v1.0` 构建前需先 `docker stop`（restart=always 且占用 8088，否则新容器端口冲突起不来）。
+
+```powershell
+# 构建并启动（skills.json 改动重编 builder）
+powershell -ExecutionPolicy Bypass -File .\docker\build.ps1 -RebuildBuilder
+
+# 验证
+docker ps --filter "name=yejian-v1.1"
+docker exec yejian-v1.1 python3 -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8088/', timeout=10).status)"
 ```
 
